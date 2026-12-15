@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Tito Flap",
+  "short_name": "Tito Flap",
+  "description": "A pocket arcade game starring Tito the French bulldog.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#66b9c8",
+  "theme_color": "#66b9c8",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
