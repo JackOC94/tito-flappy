@@ -1,7 +1,7 @@
 "use strict";
 
 const prefix = `tito-flap:${self.registration.scope}:`;
-const cacheName = `${prefix}v1`;
+const cacheName = `${prefix}v2`;
 const home = new URL("./", self.registration.scope).href;
 const index = new URL("./index.html", home).href;
 const files = [
