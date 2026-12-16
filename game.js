@@ -10,8 +10,7 @@ const W = 288;
 const TITO_X = 83;
 const TITO_SCALE = 1.375;
 const EAR_CLEARANCE = Math.ceil(22 * TITO_SCALE);
-const HIT_HALF_WIDTH = Math.floor(12 * TITO_SCALE);
-const HIT_HALF_HEIGHT = Math.floor(9 * TITO_SCALE);
+const LANDING_OFFSET = Math.floor(12 * TITO_SCALE);
 const PIPE_WIDTH = 54;
 const SPEED = 105;
 const SPACING = 151;
@@ -153,6 +152,20 @@ function finish() {
   status.textContent = `Game over. Score ${score}. Best ${best}.${award ? ` ${award.name} medal.` : ""} Play again.`;
 }
 
+function touchesPipe(pipe, centerY, angle) {
+  const cos = Math.cos(angle) * TITO_SCALE;
+  const sin = Math.sin(angle) * TITO_SCALE;
+  function overlaps(dx, dy, radius) {
+    const x = TITO_X + dx * cos - dy * sin;
+    const cy = centerY + dx * sin + dy * cos;
+    const horizontal = Math.max(0, pipe.x - x, x - (pipe.x + PIPE_WIDTH));
+    const vertical = Math.max(0, pipe.gap / 2 - Math.abs(cy - pipe.center));
+    return horizontal ** 2 + vertical ** 2 < (radius * TITO_SCALE) ** 2;
+  }
+  // Follow the head and torso, leaving the ears and moving paws forgiving.
+  return overlaps(4, -1, 8) || overlaps(-6, 5, 5);
+}
+
 function simulate() {
   time += STEP;
   if (state === "ready") {
@@ -162,9 +175,9 @@ function simulate() {
   if (state === "over") return;
   if (state === "falling") {
     velocity += 820 * STEP;
-    y = Math.min(floor - HIT_HALF_WIDTH, y + velocity * STEP);
+    y = Math.min(floor - LANDING_OFFSET, y + velocity * STEP);
     tilt = Math.min(1.45, tilt + 5 * STEP);
-    if (y === floor - HIT_HALF_WIDTH && time - hitTime >= .38) finish();
+    if (y === floor - LANDING_OFFSET && time - hitTime >= .38) finish();
     return;
   }
 
@@ -176,20 +189,19 @@ function simulate() {
     y = safeTop + EAR_CLEARANCE;
     velocity = Math.max(0, velocity);
   }
-  if (y >= floor - HIT_HALF_WIDTH) {
-    y = floor - HIT_HALF_WIDTH;
+  if (y >= floor - LANDING_OFFSET) {
+    y = floor - LANDING_OFFSET;
     crash();
     return;
   }
 
   for (const pipe of pipes) {
     pipe.x -= SPEED * STEP;
-    if (TITO_X + HIT_HALF_WIDTH > pipe.x && TITO_X - HIT_HALF_WIDTH < pipe.x + PIPE_WIDTH &&
-      (y - HIT_HALF_HEIGHT < pipe.center - pipe.gap / 2 || y + HIT_HALF_HEIGHT > pipe.center + pipe.gap / 2)) {
+    if (touchesPipe(pipe, y, tilt)) {
       crash();
       return;
     }
-    if (!pipe.scored && pipe.x + PIPE_WIDTH < TITO_X - HIT_HALF_WIDTH) {
+    if (!pipe.scored && pipe.x + PIPE_WIDTH < TITO_X - 13 * TITO_SCALE) {
       pipe.scored = true;
       score++;
       status.textContent = `Score ${score}.`;

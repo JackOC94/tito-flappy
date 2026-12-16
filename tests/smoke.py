@@ -73,6 +73,12 @@ def smoke(tab, url, shots):
     assert tab.js("[state, innerWidth, innerHeight, devicePixelRatio]") == ["ready", 390, 844, 3]
     tab.shot(shots, "get-ready")
     print("GET READY renders at 390x844 with DPR 3.")
+    assert tab.js("""(() => {
+      const pipe = { x: 15, center: 250, gap: 100 };
+      const clearsExit = !touchesPipe(pipe, 210, -.32);
+      pipe.x = 60;
+      return clearsExit && touchesPipe(pipe, 210, -.32) && touchesPipe(pipe, 294, -.32);
+    })()"""), "A flap past the pipe should clear it; direct hits should collide"
 
     tab.tap(195, 435)
     assert tab.js("state") == "playing"
