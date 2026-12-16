@@ -92,8 +92,8 @@ const titoBody = [
 ];
 
 const palette = {
-  K:"#191721", d:"#2d2b35", s:"#43414b", a:"#605d65", l:"#88858b", h:"#b4a9a2",
-  t:"#936b54", b:"#5b4043", r:"#ab7169", W:"#fffbee", c:"#ccbfba",
+  K:"#151c2b", d:"#273347", s:"#435168", a:"#657590", l:"#90a3bc", h:"#bdccdc",
+  t:"#7688a0", b:"#4c4156", r:"#a47081", W:"#fffefd", c:"#cad6e1",
   o:"#b97744", N:"#0e0c14", w:"#ffffff",
 };
 

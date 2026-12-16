@@ -1,7 +1,7 @@
 "use strict";
 
 const prefix = `tito-flap:${self.registration.scope}:`;
-const cacheName = `${prefix}v2`;
+const cacheName = `${prefix}v3`;
 const home = new URL("./", self.registration.scope).href;
 const index = new URL("./index.html", home).href;
 const files = [
@@ -10,7 +10,11 @@ const files = [
 ].map(file => new URL(file, home).href);
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll(files.map(file => new Request(file, { cache: "reload" })));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", event => {
