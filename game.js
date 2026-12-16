@@ -8,6 +8,9 @@ const status = document.querySelector("#status");
 
 const W = 288;
 const TITO_X = 83;
+const TITO_SCALE = 1.375;
+const EAR_CLEARANCE = Math.ceil(22 * TITO_SCALE);
+const LANDING_OFFSET = Math.floor(12 * TITO_SCALE);
 const PIPE_WIDTH = 54;
 const SPEED = 105;
 const SPACING = 151;
@@ -149,6 +152,20 @@ function finish() {
   status.textContent = `Game over. Score ${score}. Best ${best}.${award ? ` ${award.name} medal.` : ""} Play again.`;
 }
 
+function touchesPipe(pipe, centerY, angle) {
+  const cos = Math.cos(angle) * TITO_SCALE;
+  const sin = Math.sin(angle) * TITO_SCALE;
+  function overlaps(dx, dy, radius) {
+    const x = TITO_X + dx * cos - dy * sin;
+    const cy = centerY + dx * sin + dy * cos;
+    const horizontal = Math.max(0, pipe.x - x, x - (pipe.x + PIPE_WIDTH));
+    const vertical = Math.max(0, pipe.gap / 2 - Math.abs(cy - pipe.center));
+    return horizontal ** 2 + vertical ** 2 < (radius * TITO_SCALE) ** 2;
+  }
+  // Follow the head and torso, leaving the ears and moving paws forgiving.
+  return overlaps(4, -1, 8) || overlaps(-6, 5, 5);
+}
+
 function simulate() {
   time += STEP;
   if (state === "ready") {
@@ -158,9 +175,9 @@ function simulate() {
   if (state === "over") return;
   if (state === "falling") {
     velocity += 820 * STEP;
-    y = Math.min(floor - 10, y + velocity * STEP);
+    y = Math.min(floor - LANDING_OFFSET, y + velocity * STEP);
     tilt = Math.min(1.45, tilt + 5 * STEP);
-    if (y === floor - 10 && time - hitTime >= .38) finish();
+    if (y === floor - LANDING_OFFSET && time - hitTime >= .38) finish();
     return;
   }
 
@@ -168,24 +185,23 @@ function simulate() {
   velocity = Math.min(455, velocity + 825 * STEP);
   y += velocity * STEP;
   tilt = Math.min(1.27, tilt + (velocity > 0 ? 3.1 : .32) * STEP);
-  if (y < safeTop + 11) {
-    y = safeTop + 11;
+  if (y < safeTop + EAR_CLEARANCE) {
+    y = safeTop + EAR_CLEARANCE;
     velocity = Math.max(0, velocity);
   }
-  if (y >= floor - 10) {
-    y = floor - 10;
+  if (y >= floor - LANDING_OFFSET) {
+    y = floor - LANDING_OFFSET;
     crash();
     return;
   }
 
   for (const pipe of pipes) {
     pipe.x -= SPEED * STEP;
-    if (TITO_X + 12 > pipe.x && TITO_X - 12 < pipe.x + PIPE_WIDTH &&
-      (y - 9 < pipe.center - pipe.gap / 2 || y + 9 > pipe.center + pipe.gap / 2)) {
+    if (touchesPipe(pipe, y, tilt)) {
       crash();
       return;
     }
-    if (!pipe.scored && pipe.x + PIPE_WIDTH < TITO_X - 12) {
+    if (!pipe.scored && pipe.x + PIPE_WIDTH < TITO_X - 13 * TITO_SCALE) {
       pipe.scored = true;
       score++;
       status.textContent = `Score ${score}.`;
@@ -337,7 +353,8 @@ function readyScreen() {
   badge(x, title - 24);
   text("TITO FLAP", x, title, 4, "#ffedac", ink);
   text("GET READY", x, floor * .322, 3, "#b5ed68", ink);
-  drawTito(ctx, x, floor * .475 + Math.sin(time * 5) * 4, 2, 0, Math.floor(time * 7) % 2 === 0);
+  const previewScale = Math.min(3, (floor * .116 - 16) / 14);
+  drawTito(ctx, x, floor * .475 + Math.sin(time * 5) * 4, previewScale, 0, Math.floor(time * 7) % 2 === 0);
   tapIcon(x, floor * .591);
   text("TAP TO FLAP", x, floor * .654, 2, cream, ink);
 }
@@ -398,7 +415,7 @@ function draw() {
   backdrop();
   if (state !== "ready") {
     drawPipes();
-    drawTito(ctx, TITO_X, y, 1, tilt, state === "playing" && Math.floor(time * 13) % 2 === 0);
+    drawTito(ctx, TITO_X, y, TITO_SCALE, tilt, state === "playing" && Math.floor(time * 13) % 2 === 0);
   }
   ground();
   if (state === "ready") readyScreen();
@@ -453,6 +470,7 @@ requestAnimationFrame(frame);
 
 if ("serviceWorker" in navigator && window.isSecureContext) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+      .catch(error => console.warn("Offline play unavailable:", error));
   });
 }

@@ -49,34 +49,52 @@ function letters(ctx, content, x, y, size, fill, outline = null, align = "center
   for (const [px, py] of pixels) rect(ctx, fill, px, py, size, size);
 }
 
-const tito = [
-  ".............KKK.....KKK.......",
-  "............KaaK....KaaaK......",
-  "............KarK....KarraK.....",
-  "............KarK....KarraK.....",
-  "............KrrbKKKKKarbaK.....",
-  "............KbaaaaaaaabaaK.....",
-  "...........KaaallaaaallaaaK....",
-  "...........KallaalaalaallaaK...",
-  "...........KaaKKlaaaKKlaaaaK...",
-  "..........KKaaKwKaaaKwKaaabK...",
-  ".........KbaaalKlaaalKlaaaabKK.",
-  "....KKKKKbbbaaaallaaalmmmmmmbbK",
-  "..KKaaaaabbbaaaaaaaammmKKKmmmbK",
-  ".KbaallaaabbbaaaaaammmmKKKKmmbK",
-  "KbaaallaaabbbaaaaaammmmmbbmmmbK",
-  "KbaabaaabaabbaaaaalmmmmKKKmmmbK",
-  ".KbaabbaaabbbaaaallmbmbbKmmmbK.",
-  ".KbaaabbaaaabbbaalllbbbbbbKKK..",
-  "..KbaaaaaaaaaabbllllbbbKKK.....",
-  "...KKbbbbbaaaaaaCCCCCcKK.......",
-  ".....KKKKKKKKbbbbcYccK.........",
-  ".............KKKKKKKK..........",
+const titoFace = [
+  "..................KKK..",
+  "..KKK............KhlaK.",
+  ".KhlaK..........KladsaK",
+  "KlaadaK........KladbdaK",
+  "KadbbdK........KadbrdsK",
+  "KsdbrdaK......KasbrrdsK",
+  "KsdrrdaKKKKKKKKasbrrdsK",
+  "KsdbbsaallhhllaaadbbdsK",
+  "KsdbaallaalaaaassasddsK",
+  ".KsaallassasaallaassdK.",
+  ".KaalasddssasdssaasasK.",
+  ".KaasdKKKdsasdKKKdsasK.",
+  ".KasKwwNNKallKwwNNKsaK.",
+  ".KssKwNNNKsssKwNNNKsaK.",
+  ".KsadNooNKlllKNooNdssK.",
+  ".KsatdKKsKaKKKKsKKdsK..",
+  "..KasasasNNKdKNNasasK..",
+  "..KsaalasadNNNdaalasK..",
+  "..KdasalsasaNasaasaaK..",
+  "...KssaaasKrrrKsaaasK..",
+  "...KdsasdKdddddKdasdK..",
+  "....KKdddsaaaassddKK...",
+  "......KKKsssssKKKK.....",
+  ".........KKKKK.........",
+];
+
+const titoBody = [
+  "......KKKKKKKKKKK.......",
+  "....KKlllaaaaaaasKK.....",
+  "...KhlattasaasssssdKK...",
+  "..KlaataassssdddddssdK..",
+  "..KaatassdssdddccdddsKK.",
+  "..KasssssdddddscWcccssdK",
+  "..KssdssdddddssscWWWcsdK",
+  "...KsdddddddddcWWcWWWcK.",
+  "....KKdddddddscWWWWWWcK.",
+  "......KKKdddcWWWWWWWcK..",
+  ".........KddcccWWWccK...",
+  "..........KKKKKKKKKK....",
 ];
 
 const palette = {
-  K:ink, a:"#da9a5f", b:"#aa6748", l:"#f8c389", r:"#d98076",
-  m:"#60433e", w:"#fff4d6", C:"#e4584b", c:"#ab3934", Y:"#ffdf79",
+  K:"#151c2b", d:"#273347", s:"#435168", a:"#657590", l:"#90a3bc", h:"#bdccdc",
+  t:"#7688a0", b:"#4c4156", r:"#a47081", W:"#fffefd", c:"#cad6e1",
+  o:"#b97744", N:"#0e0c14", w:"#ffffff",
 };
 
 function spriteRows(ctx, rows, x, y) {
@@ -88,16 +106,32 @@ function spriteRows(ctx, rows, x, y) {
   });
 }
 
-const raisedPaw = ["..KK....", ".KlaKKK.", "KlaaabbK", ".KbbbbK.", "..KKKK.."];
-const loweredPaw = ["..KK....", ".KaaK...", ".KbaaK..", "..KbaaK.", "...KKKK."];
+const rearUp = ["..KKKK...", ".KtaaaKK.", "KtasasssK", "KbsdsssdK", ".KKKKKKK."];
+const rearDown = ["....KKKK.", "...KsaasK", "..KasassK", ".KtassdK.", "KtbsdKK..", ".KKKK...."];
+const frontUp = ["...KKKKK.", "..KacWWWK", ".KascWcWK", "KassKKKK.", "KssK.....", ".KK......"];
+const frontDown = ["KK....", "KsaK..", "KasaK.", ".KssK.", ".KcWWK", ".KcWcK", "..KKK."];
+
+function titoFrame(raised) {
+  const frame = document.createElement("canvas");
+  frame.width = 32;
+  frame.height = 29;
+  const pixels = frame.getContext("2d");
+  spriteRows(pixels, titoBody, 0, 15);
+  spriteRows(pixels, raised ? rearUp : rearDown, 0, raised ? 17 : 19);
+  spriteRows(pixels, titoFace, 9, 0);
+  spriteRows(pixels, raised ? frontUp : frontDown, 8, raised ? 21 : 22);
+  return frame;
+}
+
+const pawsUp = titoFrame(true);
+const pawsDown = titoFrame(false);
 
 function drawTito(ctx, x, y, scale, angle, flapping) {
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y));
   ctx.rotate(angle);
   ctx.scale(scale, scale);
-  spriteRows(ctx, flapping ? raisedPaw : loweredPaw, -17, flapping ? 0 : 4);
-  spriteRows(ctx, tito, -15, -13);
-  spriteRows(ctx, flapping ? raisedPaw : loweredPaw, -8, flapping ? 3 : 5);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(flapping ? pawsUp : pawsDown, -16, -15);
   ctx.restore();
 }
