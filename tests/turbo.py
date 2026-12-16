@@ -96,6 +96,15 @@ def race(tab, url, shots):
     assert tab.js("[record, enabled, !!navigator.serviceWorker.controller]") == [best, False, True]
     tap("start")
     assert tab.js("advance(40); mode==='race'")
+    assert tab.js("""(() => {
+      const previous=record;
+      save("record",previous-2);
+      car.time=previous-1;
+      eventSound("finish");
+      const kept=record===previous-2 && Number(read("record"))===record;
+      save("record",previous);
+      return kept;
+    })()"""), "A faster time saved in another tab should survive"
     assert not tab.errors, tab.errors
     print("Restart, offline launch, record and mute persistence passed without console errors.")
 

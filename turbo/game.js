@@ -103,6 +103,8 @@ function pause() {
 }
 function eventSound(type) {
   if(type==="finish") {
+    const saved=Number(read("record"));
+    if(saved>0 && (!record||saved<record)) record=saved;
     const improved=!record||car.time<record;
     if(improved) {record=car.time;save("record",record);}
     switchTo("done");
