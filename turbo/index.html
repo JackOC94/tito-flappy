@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#168de6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Tito Turbo</title>
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="race.js"></script>
+  <script defer src="scene.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<main id="app" data-mode="menu">
+  <canvas aria-label="Pine Peak mountain circuit"></canvas>
+  <header>
+    <div class="tag" id="best"><svg viewBox="0 0 24 24" fill="#ffdc51"><path d="M5 2h14v2h5q0 10-7 10l-3 2v3h4v3H6v-3h4v-3l-3-2Q0 14 0 4h5zM3 6q0 4 3 5L5 6zm18 0h-2l-1 5q3-1 3-5"/></svg>BEST <span id="record"></span></div>
+    <div id="hud" hidden>
+      <strong id="place"></strong>
+      <div><span id="lap"></span><time id="clock"></time></div>
+      <div id="progress" aria-hidden="true"></div>
+    </div>
+    <button id="sound" class="round" aria-label="Sound" aria-pressed="true">
+      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 8h4l6-5v18l-6-5H2Z"/><path class="waves" d="M16 8q4 4 0 8M19 4q8 8 0 16" /><path class="mute" d="M16 9l6 6m0-6-6 6"/></svg>
+    </button>
+    <button id="pause" class="round" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path stroke-width="5" d="M7 4v16M17 4v16"/></svg></button>
+  </header>
+  <section id="menu">
+    <svg class="logo" viewBox="0 0 400 196" aria-label="Tito Turbo">
+      <defs>
+        <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".65" stop-color="#fff"/><stop offset=".66" stop-color="#bde7ff"/><stop offset="1" stop-color="#effaff"/></linearGradient>
+        <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff785"/><stop offset=".55" stop-color="#ffda30"/><stop offset=".56" stop-color="#ffaf14"/><stop offset="1" stop-color="#ff782b"/></linearGradient>
+        <pattern id="checks" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="white"/><path fill="#11203a" d="M0 0h12v12H0zm12 12h12v12H12z"/></pattern>
+      </defs>
+      <g transform="rotate(-5 200 91)">
+        <path d="M38 49h320v53H38z" fill="url(#checks)" stroke="#11203a" stroke-width="6"/>
+        <g transform="translate(21 0) skewX(-12)" text-anchor="middle" stroke-linejoin="round" paint-order="stroke fill" stroke="#10203d" stroke-width="15">
+          <text x="200" y="90" font-size="103" fill="url(#ice)">TITO</text>
+          <text x="200" y="171" font-size="96" fill="#c53335">TURBO</text>
+          <text x="200" y="163" font-size="96" fill="url(#sun)" stroke-width="10">TURBO</text>
+        </g>
+      </g>
+    </svg>
+    <div class="course">PINE PEAK <i></i> 3 LAPS</div>
+    <div class="hero"><img src="tito.svg" alt="Blue-grey Tito at the wheel of a red racing kart"></div>
+    <div class="launch">
+      <button id="start" class="primary">START RACE <svg viewBox="0 0 40 30"><path d="M0 0h11l10 15-10 15H0l10-15Zm18 0h11l10 15-10 15H18l10-15Z"/></svg></button>
+      <div class="hint" id="hint"></div>
+    </div>
+  </section>
+  <div id="call" aria-live="polite"></div>
+  <div id="controls" hidden>
+    <button id="left" class="steer" aria-label="Steer left"><svg viewBox="0 0 40 40"><path d="M24 3L7 20l17 17h12L20 20 36 3Z"/></svg></button>
+    <div id="dash"><span id="speed"></span><small>KM/H</small></div>
+    <button id="right" class="steer" aria-label="Steer right"><svg viewBox="0 0 40 40"><path d="M16 3l17 17-17 17H4l16-17L4 3Z"/></svg></button>
+  </div>
+  <section id="overlay" hidden>
+    <div class="panel">
+      <img class="podium" src="tito.svg" alt="">
+      <div class="course" id="caption"></div>
+      <h1 id="title"></h1>
+      <p id="details"></p>
+      <button id="again" class="primary"></button>
+      <button id="home">BACK TO TITLE</button>
+    </div>
+  </section>
+</main>
+</body>
+</html>
