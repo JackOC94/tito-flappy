@@ -151,7 +151,7 @@ def smoke(tab, url, shots):
     print("Subpath reload and play worked offline; no console errors.")
 
 
-if __name__ == "__main__":
+def run(test):
     parser = argparse.ArgumentParser()
     parser.add_argument("url")
     parser.add_argument("--chrome", default="http://127.0.0.1:9229")
@@ -160,6 +160,10 @@ if __name__ == "__main__":
     target = json.load(urlopen(Request(f"{args.chrome}/json/new?{quote('about:blank')}", method="PUT")))
     try:
         with connect(target["webSocketDebuggerUrl"]) as ws:
-            smoke(Tab(ws), args.url, args.shots)
+            test(Tab(ws), args.url, args.shots)
     finally:
         urlopen(f"{args.chrome}/json/close/{target['id']}").close()
+
+
+if __name__ == "__main__":
+    run(smoke)
