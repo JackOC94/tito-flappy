@@ -35,6 +35,13 @@ def race(tab, url, shots):
       for(let i=0; i<18000 && idle.z<finish; i++) tick(idle,0,1/120,()=>{});
       return idle.z>=finish && !idle.won;
     })()"""), "Steering should be necessary to win"
+    assert tab.js("""[.20, .12].map(gap => {
+      const race=newRace();
+      Object.assign(race, {z:finish-.08, x:-5.5, speed:18});
+      Object.assign(race.rivals[4], {z:finish-gap, speed:40});
+      tick(race,0,1/120,()=>{});
+      return race.won;
+    })""") == [True, False], "Photo finishes should compare crossing times, not overshoot"
     tap("start")
     assert tab.js("advance(10); mode") == "count"
     assert tab.js("advance(31); mode") == "race"

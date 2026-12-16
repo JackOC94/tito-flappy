@@ -1,7 +1,7 @@
 "use strict";
 const home = self.registration.scope;
 const prefix = `tito-turbo:${home}:`;
-const name = `${prefix}v2`;
+const name = `${prefix}v3`;
 const files = [
   "index.html","style.css","scene.js","race.js","game.js","tito.svg","russo.ttf",
   "manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"

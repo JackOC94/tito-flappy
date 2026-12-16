@@ -39,13 +39,19 @@ function tick(car, input, dt, emit) {
   const before = car.z;
   const turn = bend(car.z);
   const grade = (elevation(car.z + 2) - elevation(car.z)) / 2;
-  car.time += dt;
   car.boost = Math.max(0, car.boost - dt);
   car.bump = Math.max(0, car.bump - dt);
   car.grass = Math.abs(car.x) > 5.1;
   const target = (car.grass ? 18 : car.boost ? 54 : 38) - grade * 21;
   car.speed += clamp(target - car.speed, -26 * dt, (car.boost ? 41 : 15) * dt);
-  car.z += car.speed * dt;
+  // Stop all karts at Tito's exact crossing time, not the end of the frame.
+  if (car.z + car.speed * dt >= finish) {
+    dt = (finish - car.z) / car.speed;
+    car.z = finish;
+  } else {
+    car.z += car.speed * dt;
+  }
+  car.time += dt;
   car.heading += turn * car.speed * dt;
   car.steer += (input - car.steer) * (1 - Math.exp(-13 * dt));
   const drift = turn * car.speed * Math.min(42,car.speed) * .275;
